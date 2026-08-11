@@ -293,32 +293,43 @@ const CSS = `
 .az-btn-ghost:hover{ border-color:var(--rose); color:var(--rose); }
 .az-admin-row{ display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
 .az-admin-row img{ width:44px; height:44px; border-radius:8px; object-fit:cover; }
-.az-manage-row{ border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+.az-manage-row{ border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; max-width:100%; overflow:hidden; }
 .az-manage-head{ display:flex; gap:12px; align-items:center; margin-bottom:14px; }
-.az-manage-head img{ width:44px; height:44px; border-radius:10px; object-fit:cover; flex-shrink:0; }
+.az-manage-head img{ width:52px; height:52px; border-radius:10px; object-fit:cover; object-position:center 20%; flex-shrink:0; border:1px solid var(--border); }
 .az-manage-line{ margin-bottom:10px; }
 .az-manage-line label{ display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; opacity:.5; margin-bottom:5px; }
-.az-manage-line input{ width:100%; background:transparent; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; outline:none; }
+.az-manage-line input{ width:100%; max-width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; outline:none; }
 .az-manage-line input:focus{ border-color:var(--rose); }
-.az-manage-toggle-line{ display:flex; align-items:center; justify-content:space-between; padding:8px 0; font-size:13px; }
-.az-toggle{ position:relative; width:42px; height:24px; border-radius:999px; background:var(--border); transition:background .25s; flex-shrink:0; }
-.az-toggle.on{ background:var(--rose); }
-.az-toggle::after{ content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .25s; }
-.az-toggle.on::after{ transform:translateX(18px); }
+.az-manage-toggle-line{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; font-size:13px; }
+.az-toggle{ position:relative; width:46px; height:26px; min-width:46px; border-radius:999px; background:#9c9c9c; border:1px solid var(--border); transition:background .25s; flex-shrink:0; cursor:pointer; }
+.az-root.dark .az-toggle{ background:#5a5a5a; }
+.az-toggle.on{ background:var(--rose); border-color:var(--rose); }
+.az-toggle::after{ content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:transform .25s; }
+.az-toggle.on::after{ transform:translateX(20px); }
+.az-toggle-status{ font-size:11.5px; opacity:.55; min-width:28px; }
 .az-error-text{ font-size:12px; color:#d94848; margin:8px 0 0; }
 .az-muted-note{ font-size:11.5px; opacity:.45; line-height:1.5; margin-top:18px; }
 
 /* DRAWER */
 .az-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.4); backdrop-filter:blur(4px); z-index:60; opacity:0; pointer-events:none; transition:opacity .4s ease; }
 .az-overlay.open{ opacity:1; pointer-events:auto; }
-.az-drawer{ position:fixed; top:0; right:0; height:100%; width:100%; max-width:400px; background:var(--bg); color:var(--text); z-index:61; transform:translateX(100%); transition:transform .45s cubic-bezier(.16,.84,.44,1); box-shadow:-20px 0 60px rgba(0,0,0,.2); display:flex; flex-direction:column; }
+.az-drawer{ position:fixed; top:0; right:0; height:100%; width:100%; max-width:400px; background:var(--bg); color:var(--text); z-index:61; transform:translateX(100%); transition:transform .45s cubic-bezier(.16,.84,.44,1); box-shadow:-20px 0 60px rgba(0,0,0,.2); display:flex; flex-direction:column; overflow-x:hidden; }
 .az-drawer.open{ transform:translateX(0); }
 .az-drawer-head{ padding:24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
-.az-drawer-body{ padding:24px; overflow-y:auto; flex:1; }
+.az-drawer-body{ padding:24px; overflow-y:auto; overflow-x:hidden; flex:1; max-width:100%; }
 .az-cart-item{ display:flex; gap:12px; margin-bottom:20px; }
 .az-cart-item img{ width:64px; height:64px; border-radius:12px; object-fit:cover; }
 .az-qty-btn{ width:24px; height:24px; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
-.az-checkout-btn{ width:100%; padding:14px; border-radius:999px; background:var(--btnBg); color:var(--btnText); font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
+.az-checkout-btn{ width:100%; padding:14px; border-radius:999px; background:var(--btnBg); color:var(--btnText) !important; font-size:12px; text-transform:uppercase; letter-spacing:.1em; text-align:center; display:block; }
+.az-checkout-btn-outline{ background:transparent; color:var(--text) !important; border:1px solid var(--border); margin-top:10px; }
+.az-pay-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.az-pay-btn{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px; border:1px solid var(--border); border-radius:14px; transition:all .2s; }
+.az-pay-btn:hover{ border-color:var(--rose); }
+.az-pay-btn.active{ border-color:var(--rose); background:var(--rose-light); }
+.az-root.dark .az-pay-btn.active{ background:rgba(226,71,126,.15); }
+.az-pay-btn img{ width:44px; height:44px; border-radius:10px; object-fit:cover; }
+.az-pay-btn span{ font-size:12px; }
+.az-pay-instructions{ padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
 
 /* LOADER */
 .az-loader{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:#050505; transition:opacity .9s ease, transform .9s ease; }
@@ -844,6 +855,69 @@ function WhatsAppFloat() {
 }
 
 /* ====================== DRAWER ====================== */
+/* ====================== PAYMENT CHOICE ====================== */
+const WHATSAPP_PHONE = "221789573795"; // reçoit les messages/commandes sur WhatsApp
+const PAY_PHONE_DISPLAY = "+221 77 487 19 23"; // numéro à qui envoyer l'argent via Wave / Orange Money
+
+function orderText(cart, total, method, deliveryLabel) {
+  return (
+    `Bonjour Amaïssa Cos, je souhaite commander :\n\n` +
+    cart.map((i) => `• ${i.name} x${i.qty} — ${fmt((i.price || 0) * i.qty)}`).join("\n") +
+    (deliveryLabel ? `\n\nLivraison : ${deliveryLabel}` : "") +
+    `\n\nTotal (livraison incluse) : ${fmt(total)}\n` +
+    (method ? `Mode de paiement : ${method}\n` : "") +
+    `\nMerci de me confirmer la disponibilité et les modalités de livraison.`
+  );
+}
+
+function PaymentChoice({ cart, total, deliveryLabel }) {
+  const [method, setMethod] = useState(null); // "wave" | "om" | null
+
+  const waLink = (m) => `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(orderText(cart, total, m, deliveryLabel))}`;
+
+  if (method === "wave" || method === "om") {
+    const label = method === "wave" ? "Wave" : "Orange Money";
+    return (
+      <div>
+        <div className="az-pay-instructions">
+          <p style={{ margin: "0 0 8px", fontSize: 13.5 }}>
+            Envoyez <b className="az-rose">{fmt(total)}</b> via <b>{label}</b> au numéro :
+          </p>
+          <p className="az-serif" style={{ fontSize: 20, margin: "0 0 10px" }}>{PAY_PHONE_DISPLAY}</p>
+          <p className="az-sub" style={{ fontSize: 12.5, margin: 0 }}>
+            Une fois le paiement effectué, cliquez ci-dessous pour nous envoyer la confirmation sur WhatsApp — on valide votre commande immédiatement.
+          </p>
+        </div>
+        <a href={waLink(label)} target="_blank" rel="noreferrer" className="az-checkout-btn" style={{ marginTop: 14 }}>
+          J'ai payé, confirmer sur WhatsApp
+        </a>
+        <button className="az-btn-ghost" type="button" onClick={() => setMethod(null)} style={{ width: "100%", marginTop: 10, textAlign: "center" }}>
+          ← Changer de mode de paiement
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p className="az-footer-label" style={{ marginBottom: 12 }}>Choisissez votre mode de paiement</p>
+      <div className="az-pay-grid">
+        <button className="az-pay-btn" type="button" onClick={() => setMethod("wave")}>
+          <img src="/images/pay-wave.png" alt="Wave" />
+          <span>Wave</span>
+        </button>
+        <button className="az-pay-btn" type="button" onClick={() => setMethod("om")}>
+          <img src="/images/pay-orange-money.png" alt="Orange Money" />
+          <span>Orange Money</span>
+        </button>
+      </div>
+      <a href={waLink(null)} target="_blank" rel="noreferrer" className="az-checkout-btn az-checkout-btn-outline">
+        Commander directement via WhatsApp
+      </a>
+    </div>
+  );
+}
+
 function Drawer({ open, onClose, title, children }) {
   return (
     <>
@@ -902,8 +976,16 @@ const emptyForm = { name: "", tag: "", desc: "", price: "", cat: "Corps", img: "
 
 function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
   const o = override || {};
+  const [priceDraft, setPriceDraft] = useState(o.price ?? p.price ?? "");
   const [promoPrice, setPromoPrice] = useState(o.promoPrice ?? "");
+  const [savedFlash, setSavedFlash] = useState(false);
   useEffect(() => { setPromoPrice(o.promoPrice ?? ""); }, [o.promoPrice]);
+  useEffect(() => { setPriceDraft(o.price ?? p.price ?? ""); }, [o.price]);
+
+  const flashSaved = () => { setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1500); };
+  const savePrice = () => { onChange({ price: priceDraft ? Number(priceDraft) : null }); flashSaved(); };
+  const savePromoPrice = () => { onChange({ promoPrice: promoPrice ? Number(promoPrice) : null }); flashSaved(); };
+
   return (
     <div className="az-manage-row">
       <div className="az-manage-head">
@@ -917,29 +999,46 @@ function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
 
       <div className="az-manage-line">
         <label>Prix (FCFA)</label>
-        <input type="number" defaultValue={o.price ?? p.price ?? ""} onBlur={(e) => onChange({ price: e.target.value ? Number(e.target.value) : null })} placeholder="Sur devis" />
+        <div style={{ display: "flex", gap: 8 }}>
+          <input type="number" value={priceDraft} onChange={(e) => setPriceDraft(e.target.value)} placeholder="Sur devis" style={{ flex: 1 }} />
+          <button className="az-btn-ghost" onClick={savePrice} type="button">Enregistrer</button>
+        </div>
       </div>
 
       <div className="az-manage-toggle-line">
         <span>Rupture de stock</span>
-        <button className={`az-toggle${o.outOfStock ? " on" : ""}`} onClick={() => onChange({ outOfStock: !o.outOfStock })} type="button" />
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="az-toggle-status">{o.outOfStock ? "Oui" : "Non"}</span>
+          <button className={`az-toggle${o.outOfStock ? " on" : ""}`} onClick={() => { onChange({ outOfStock: !o.outOfStock }); flashSaved(); }} type="button" aria-label="Rupture de stock" />
+        </div>
       </div>
 
       <div className="az-manage-toggle-line">
         <span>En promotion</span>
-        <button className={`az-toggle${o.promoActive ? " on" : ""}`} onClick={() => onChange({ promoActive: !o.promoActive })} type="button" />
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="az-toggle-status">{o.promoActive ? "Oui" : "Non"}</span>
+          <button className={`az-toggle${o.promoActive ? " on" : ""}`} onClick={() => { onChange({ promoActive: !o.promoActive }); flashSaved(); }} type="button" aria-label="En promotion" />
+        </div>
       </div>
       {o.promoActive && (
         <div className="az-manage-line">
           <label>Prix promo (FCFA)</label>
-          <input type="number" value={promoPrice} onChange={(e) => setPromoPrice(e.target.value)} onBlur={() => onChange({ promoPrice: promoPrice ? Number(promoPrice) : null })} placeholder="Ex : 6000" />
+          <div style={{ display: "flex", gap: 8 }}>
+            <input type="number" value={promoPrice} onChange={(e) => setPromoPrice(e.target.value)} placeholder="Ex : 6000" style={{ flex: 1 }} />
+            <button className="az-btn-ghost" onClick={savePromoPrice} type="button">Enregistrer</button>
+          </div>
         </div>
       )}
 
       <div className="az-manage-toggle-line">
         <span>Masquer du site</span>
-        <button className={`az-toggle${o.hidden ? " on" : ""}`} onClick={() => onChange({ hidden: !o.hidden })} type="button" />
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="az-toggle-status">{o.hidden ? "Oui" : "Non"}</span>
+          <button className={`az-toggle${o.hidden ? " on" : ""}`} onClick={() => { onChange({ hidden: !o.hidden }); flashSaved(); }} type="button" aria-label="Masquer du site" />
+        </div>
       </div>
+
+      {savedFlash && <p style={{ margin: "10px 0 0", fontSize: 12, color: "#2a9d5c" }}>✓ Enregistré</p>}
     </div>
   );
 }
@@ -1075,6 +1174,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [delivery, setDelivery] = useState(null); // "groupage" | "express" | null
   const [wishOpen, setWishOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [customProducts, setCustomProducts] = useState([]);
@@ -1154,7 +1254,10 @@ export default function App() {
   const removeItem = (id) => setCart((c) => c.filter((i) => i.id !== id));
   const toggleWish = (id) => setWishlist((w) => w.includes(id) ? w.filter((x) => x !== id) : [...w, id]);
   const wishedProducts = allProducts.filter((p) => wishlist.includes(p.id));
-  const total = cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
+  const DELIVERY_OPTIONS = { groupage: { label: "Livraison Groupage", fee: 2000 }, express: { label: "Livraison Express", fee: 5000 } };
+  const subtotal = cart.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
+  const deliveryFee = delivery ? DELIVERY_OPTIONS[delivery].fee : 0;
+  const total = subtotal + deliveryFee;
   const showPromo = promo && promo.active && promo.text && !promoDismissed;
 
   return (
@@ -1211,22 +1314,43 @@ export default function App() {
                 </div>
               ))}
               <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20, fontSize: 14 }}>
-                  <span>Total</span><span className="az-rose">{fmt(total)}</span>
+                <p className="az-footer-label" style={{ marginBottom: 12 }}>Mode de livraison</p>
+                <div className="az-pay-grid">
+                  <button
+                    className={`az-pay-btn az-delivery-btn${delivery === "groupage" ? " active" : ""}`}
+                    type="button"
+                    onClick={() => setDelivery("groupage")}
+                  >
+                    <span className="az-serif" style={{ fontSize: 14 }}>Groupage</span>
+                    <span className="az-sub" style={{ fontSize: 11.5 }}>2 000 FCFA</span>
+                  </button>
+                  <button
+                    className={`az-pay-btn az-delivery-btn${delivery === "express" ? " active" : ""}`}
+                    type="button"
+                    onClick={() => setDelivery("express")}
+                  >
+                    <span className="az-serif" style={{ fontSize: 14 }}>Express</span>
+                    <span className="az-sub" style={{ fontSize: 11.5 }}>5 000 FCFA</span>
+                  </button>
                 </div>
-                <a
-                  href={`https://wa.me/221789573795?text=${encodeURIComponent(
-                    `Bonjour Amaïssa Cos, je souhaite commander :\n\n` +
-                    cart.map((i) => `• ${i.name} x${i.qty} — ${fmt((i.price || 0) * i.qty)}`).join("\n") +
-                    `\n\nTotal : ${fmt(total)}\n\nMerci de me confirmer la disponibilité et les modalités de livraison.`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="az-checkout-btn"
-                  style={{ display: "block", textAlign: "center", textDecoration: "none" }}
-                >
-                  Passer la commande via WhatsApp
-                </a>
+
+                <div style={{ marginBottom: 8, display: "flex", justifyContent: "space-between", fontSize: 13, opacity: .7 }}>
+                  <span>Sous-total</span><span>{fmt(subtotal)}</span>
+                </div>
+                {delivery && (
+                  <div style={{ marginBottom: 12, display: "flex", justifyContent: "space-between", fontSize: 13, opacity: .7 }}>
+                    <span>{DELIVERY_OPTIONS[delivery].label}</span><span>{fmt(deliveryFee)}</span>
+                  </div>
+                )}
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20, fontSize: 16, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
+                  <span>Total</span><span className="az-rose az-serif">{fmt(total)}</span>
+                </div>
+
+                {delivery ? (
+                  <PaymentChoice cart={cart} total={total} deliveryLabel={DELIVERY_OPTIONS[delivery].label} />
+                ) : (
+                  <p className="az-sub" style={{ fontSize: 12.5, textAlign: "center" }}>Choisissez un mode de livraison pour continuer.</p>
+                )}
               </div>
             </>
           )}
