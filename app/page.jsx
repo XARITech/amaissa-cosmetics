@@ -6,32 +6,39 @@ import {
   Instagram, ChevronDown, ChevronRight, Sparkles,
   Truck, Zap, Leaf, ShieldCheck, Plus, Minus, Check
 } from "lucide-react";
+import { supabase } from "../lib/supabaseClient";
 
 /* ====================================================================
-   STORAGE — swap this for a real backend before going live.
-   Today: browser localStorage (per-device only, NOT shared between
-   visitors — fine for testing, not for a real multi-customer site).
-   To make admin changes (stock, promos, new products) visible to
-   EVERY visitor, connect this to a real database instead, e.g.:
-     - Supabase (free tier, easiest for a small shop)
-     - Firebase Firestore
-     - A small custom API route in this same Next.js app
-   Swap the 3 functions below for real fetch() calls to your backend
-   and the rest of the app keeps working unchanged.
+   STORAGE — backed by Supabase (shared across every visitor).
+   Falls back to localStorage automatically if Supabase isn't
+   configured yet (missing env vars), so the site still works while
+   you're setting it up — see README.md for the setup steps.
 ==================================================================== */
 const storage = {
   async get(key) {
+    if (supabase) {
+      const { data, error } = await supabase.from("kv_store").select("value").eq("key", key).single();
+      if (error || !data) throw new Error("not found");
+      return { key, value: data.value };
+    }
     if (typeof window === "undefined") throw new Error("no window");
     const raw = window.localStorage.getItem("amaissa:" + key);
     if (raw === null) throw new Error("not found");
     return { key, value: raw };
   },
   async set(key, value) {
+    if (supabase) {
+      const { error } = await supabase.from("kv_store").upsert({ key, value, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      return { key, value };
+    }
     if (typeof window === "undefined") return null;
     window.localStorage.setItem("amaissa:" + key, value);
     return { key, value };
   },
 };
+
+/* ====================== IMAGES (embedded, always render) ====================== */
 
 
 /* ====================== DATA ====================== */
@@ -430,20 +437,20 @@ function Nav({ cartCount, wishCount, onCart, onWish, query, setQuery }) {
           {links.map((l) => <a key={l.id} href={`#${l.id}`} onClick={goTo(l.id)} className="az-nav-link">{l.label}</a>)}
         </nav>
         <div className="az-icons">
-          <button className="az-icon-btn" onClick={() => setSearchOpen((s) => !s)} aria-label="Rechercher"><Search size={19} /></button>
-          <button className="az-theme-toggle" onClick={() => setDark(!dark)} aria-label="Thème">
+          <button className="az-icon-btn" onClick={() => setSearchOpen((s) => !s)} aria-label="Rechercher" type="button"><Search size={19} /></button>
+          <button className="az-theme-toggle" onClick={() => setDark(!dark)} aria-label="Thème" type="button">
             <Sun size={16} style={{ opacity: dark ? 0 : 1, transform: dark ? "rotate(90deg) scale(0)" : "rotate(0) scale(1)" }} />
             <Moon size={16} style={{ opacity: dark ? 1 : 0, transform: dark ? "rotate(0) scale(1)" : "rotate(-90deg) scale(0)" }} />
           </button>
-          <button className="az-icon-btn" onClick={onWish} aria-label="Favoris" style={{ position: "relative" }}>
+          <button className="az-icon-btn" onClick={onWish} aria-label="Favoris" style={{ position: "relative" }} type="button">
             <Heart size={19} />
             {wishCount > 0 && <span className="az-badge">{wishCount}</span>}
           </button>
-          <button className="az-icon-btn" onClick={onCart} aria-label="Panier" style={{ position: "relative" }}>
+          <button className="az-icon-btn" onClick={onCart} aria-label="Panier" style={{ position: "relative" }} type="button">
             <ShoppingBag size={19} />
             {cartCount > 0 && <span className="az-badge">{cartCount}</span>}
           </button>
-          <button className="az-icon-btn az-menu-btn" onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
+          <button className="az-icon-btn az-menu-btn" onClick={() => setOpen(!open)} type="button">{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
       </div>
       <div className={`az-search-wrap${searchOpen ? " open" : ""}`}>
@@ -551,11 +558,11 @@ function ProductCard({ p, onAdd, onWish, wished, index, onView }) {
           <img src={p.img} alt={p.name} />
           {p.outOfStock && <span className="az-stock-badge">Rupture de stock</span>}
           {!p.outOfStock && p.onPromo && <span className="az-promo-badge">Promo</span>}
-          <button className={`az-wish-btn${wished ? " active" : ""}`} onClick={() => onWish(p.id)}>
+          <button className={`az-wish-btn${wished ? " active" : ""}`} onClick={() => onWish(p.id)} type="button">
             <Heart size={15} fill={wished ? "currentColor" : "none"} />
           </button>
           <div className="az-add-btn-wrap">
-            <button className="az-add-btn" disabled={p.outOfStock} onClick={() => !p.outOfStock && onAdd(p)}>
+            <button className="az-add-btn" disabled={p.outOfStock} onClick={() => !p.outOfStock && onAdd(p)} type="button">
               <ShoppingBag size={14} /> {p.outOfStock ? "Indisponible" : "Ajouter au panier"}
             </button>
           </div>
@@ -569,7 +576,7 @@ function ProductCard({ p, onAdd, onWish, wished, index, onView }) {
               {p.onPromo && p.originalPrice != null && <span className="az-price-old">{fmt(p.originalPrice)}</span>}
               <span className="az-price az-serif az-rose">{fmt(p.price)}</span>
             </span>
-            <button className="az-view-link" onClick={() => onView(p)}>Voir <ChevronRight size={13} /></button>
+            <button className="az-view-link" onClick={() => onView(p)} type="button">Voir <ChevronRight size={13} /></button>
           </div>
         </div>
       </div>
@@ -584,7 +591,7 @@ function QuickView({ product, onClose, onAdd, wished, onWish }) {
     <>
       <div onClick={onClose} className="az-overlay open" />
       <div className="az-quickview">
-        <button className="az-qv-close" onClick={onClose}><X size={20} /></button>
+        <button className="az-qv-close" onClick={onClose} type="button"><X size={20} /></button>
         <div className="az-qv-media">
           <img src={product.img} alt={product.name} />
           {product.outOfStock && <span className="az-stock-badge">Rupture de stock</span>}
@@ -599,10 +606,10 @@ function QuickView({ product, onClose, onAdd, wished, onWish }) {
             <span className="az-serif az-rose" style={{ fontSize: 26 }}>{fmt(product.price)}</span>
           </div>
           <div style={{ display: "flex", gap: 12 }}>
-            <button className="az-btn-solid" disabled={product.outOfStock} onClick={() => !product.outOfStock && onAdd(product)} style={{ opacity: product.outOfStock ? .5 : 1 }}>
+            <button className="az-btn-solid" disabled={product.outOfStock} onClick={() => !product.outOfStock && onAdd(product)} style={{ opacity: product.outOfStock ? .5 : 1 }} type="button">
               {product.outOfStock ? "Indisponible" : "Ajouter au panier"}
             </button>
-            <button className={`az-wish-btn static${wished ? " active" : ""}`} onClick={() => onWish(product.id)}>
+            <button className={`az-wish-btn static${wished ? " active" : ""}`} onClick={() => onWish(product.id)} type="button">
               <Heart size={16} fill={wished ? "currentColor" : "none"} />
             </button>
           </div>
@@ -630,7 +637,7 @@ function Shop({ query, products, onAdd, wishlist, onWish, onView }) {
             </div>
             <div className="az-chip-row">
               {cats.map((c) => (
-                <button key={c} className={`az-chip${cat === c ? " active" : ""}`} onClick={() => setCat(c)}>{c}</button>
+                <button key={c} className={`az-chip${cat === c ? " active" : ""}`} onClick={() => setCat(c)} type="button">{c}</button>
               ))}
             </div>
           </div>
@@ -749,7 +756,7 @@ function FAQ() {
         <div className="az-faq-list">
           {items.map((it, i) => (
             <div key={it.q} className="az-faq-item">
-              <button className="az-faq-q" onClick={() => setOpen(open === i ? -1 : i)}>
+              <button className="az-faq-q" onClick={() => setOpen(open === i ? -1 : i)} type="button">
                 <span className="az-serif">{it.q}</span>
                 <ChevronDown size={18} className={`az-faq-chev${open === i ? " open" : ""}`} />
               </button>
@@ -774,7 +781,7 @@ function Newsletter() {
           <p className="az-sub" style={{ margin: "16px 0 32px", fontSize: 14 }}>Recevez en avant-première nos lancements et offres exclusives.</p>
           <div className="az-newsletter-row">
             <input className="az-newsletter-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Votre adresse email" />
-            <button className="az-newsletter-btn" onClick={() => email && setSent(true)}>{sent ? "Merci ✓" : "S'inscrire"}</button>
+            <button className="az-newsletter-btn" onClick={() => email && setSent(true)} type="button">{sent ? "Merci ✓" : "S'inscrire"}</button>
           </div>
         </Reveal>
       </div>
@@ -822,7 +829,7 @@ function Footer({ onAdminClick }) {
           <span>© 2026 Amaïssa Cosmetics. Tous droits réservés.</span>
           <span>Fait avec soin au Sénégal 🌸</span>
         </div>
-        <button className="az-admin-link" onClick={onAdminClick}>Accès admin</button>
+        <button className="az-admin-link" onClick={onAdminClick} type="button">Accès admin</button>
       </div>
     </footer>
   );
@@ -844,7 +851,7 @@ function Drawer({ open, onClose, title, children }) {
       <div className={`az-drawer${open ? " open" : ""}`}>
         <div className="az-drawer-head">
           <h3 className="az-serif" style={{ fontSize: 20, margin: 0 }}>{title}</h3>
-          <button onClick={onClose}><X size={20} /></button>
+          <button onClick={onClose} type="button"><X size={20} /></button>
         </div>
         <div className="az-drawer-body">{children}</div>
       </div>
@@ -884,7 +891,7 @@ function PromoBanner({ promo, onClose }) {
   return (
     <div className="az-promo">
       <b>{promo.title || "Promotion"}</b> — {promo.text}
-      <button className="az-promo-close" onClick={onClose}><X size={15} /></button>
+      <button className="az-promo-close" onClick={onClose} type="button"><X size={15} /></button>
     </div>
   );
 }
@@ -905,7 +912,7 @@ function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
           <p style={{ margin: 0, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</p>
           <p className="az-sub" style={{ margin: 0, fontSize: 11.5 }}>{isCustom ? "Ajouté par admin" : "Catalogue de base"}</p>
         </div>
-        {isCustom && <button className="az-btn-ghost" onClick={onDelete}>Supprimer</button>}
+        {isCustom && <button className="az-btn-ghost" onClick={onDelete} type="button">Supprimer</button>}
       </div>
 
       <div className="az-manage-line">
@@ -915,12 +922,12 @@ function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
 
       <div className="az-manage-toggle-line">
         <span>Rupture de stock</span>
-        <button className={`az-toggle${o.outOfStock ? " on" : ""}`} onClick={() => onChange({ outOfStock: !o.outOfStock })} />
+        <button className={`az-toggle${o.outOfStock ? " on" : ""}`} onClick={() => onChange({ outOfStock: !o.outOfStock })} type="button" />
       </div>
 
       <div className="az-manage-toggle-line">
         <span>En promotion</span>
-        <button className={`az-toggle${o.promoActive ? " on" : ""}`} onClick={() => onChange({ promoActive: !o.promoActive })} />
+        <button className={`az-toggle${o.promoActive ? " on" : ""}`} onClick={() => onChange({ promoActive: !o.promoActive })} type="button" />
       </div>
       {o.promoActive && (
         <div className="az-manage-line">
@@ -931,7 +938,7 @@ function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
 
       <div className="az-manage-toggle-line">
         <span>Masquer du site</span>
-        <button className={`az-toggle${o.hidden ? " on" : ""}`} onClick={() => onChange({ hidden: !o.hidden })} />
+        <button className={`az-toggle${o.hidden ? " on" : ""}`} onClick={() => onChange({ hidden: !o.hidden })} type="button" />
       </div>
     </div>
   );
@@ -976,7 +983,7 @@ function AdminPanel({ allBaseProducts, customProducts, overrides, onAddProduct, 
           <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && tryLogin()} placeholder="••••••••" />
         </div>
         {err && <p className="az-error-text">Mot de passe incorrect.</p>}
-        <button className="az-btn-solid" onClick={tryLogin}>Se connecter</button>
+        <button className="az-btn-solid" onClick={tryLogin} type="button">Se connecter</button>
         <p className="az-muted-note">Accès de démonstration côté client. Pour la version en ligne définitive, ce mot de passe devra être remplacé par une vraie authentification côté serveur.</p>
       </div>
     );
@@ -985,9 +992,9 @@ function AdminPanel({ allBaseProducts, customProducts, overrides, onAddProduct, 
   return (
     <div>
       <div className="az-admin-tabs">
-        <button className={`az-admin-tab${tab === "gerer" ? " active" : ""}`} onClick={() => setTab("gerer")}>Gérer</button>
-        <button className={`az-admin-tab${tab === "ajouter" ? " active" : ""}`} onClick={() => setTab("ajouter")}>Ajouter</button>
-        <button className={`az-admin-tab${tab === "promo" ? " active" : ""}`} onClick={() => setTab("promo")}>Bannière</button>
+        <button className={`az-admin-tab${tab === "gerer" ? " active" : ""}`} onClick={() => setTab("gerer")} type="button">Gérer</button>
+        <button className={`az-admin-tab${tab === "ajouter" ? " active" : ""}`} onClick={() => setTab("ajouter")} type="button">Ajouter</button>
+        <button className={`az-admin-tab${tab === "promo" ? " active" : ""}`} onClick={() => setTab("promo")} type="button">Bannière</button>
       </div>
 
       {tab === "gerer" && (
@@ -1019,8 +1026,24 @@ function AdminPanel({ allBaseProducts, customProducts, overrides, onAddProduct, 
               <option value="Visage">Visage</option>
             </select>
           </div>
-          <div className="az-field"><label>URL de l'image (optionnel)</label><input value={form.img} onChange={(e) => setForm({ ...form, img: e.target.value })} placeholder="https://…" /></div>
-          <button className="az-btn-solid" onClick={submitProduct}>Ajouter le produit</button>
+          <div className="az-field">
+            <label>Photo du produit</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setForm((f) => ({ ...f, img: reader.result }));
+                reader.readAsDataURL(file);
+              }}
+            />
+            {form.img && (
+              <img src={form.img} alt="Aperçu" style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 12, marginTop: 10 }} />
+            )}
+          </div>
+          <button className="az-btn-solid" onClick={submitProduct} type="button">Ajouter le produit</button>
           <p className="az-muted-note">Visible immédiatement dans la boutique, pour vous et pour tous les visiteurs du site.</p>
         </>
       )}
@@ -1032,11 +1055,11 @@ function AdminPanel({ allBaseProducts, customProducts, overrides, onAddProduct, 
               <p style={{ margin: 0, fontSize: 14 }}>Bannière active</p>
               <p className="az-sub" style={{ margin: 0, fontSize: 11.5 }}>Affichée en haut du site pour tous les visiteurs</p>
             </div>
-            <button className={`az-toggle${promoForm.active ? " on" : ""}`} onClick={() => setPromoForm({ ...promoForm, active: !promoForm.active })} />
+            <button className={`az-toggle${promoForm.active ? " on" : ""}`} onClick={() => setPromoForm({ ...promoForm, active: !promoForm.active })} type="button" />
           </div>
           <div className="az-field"><label>Titre court</label><input value={promoForm.title} onChange={(e) => setPromoForm({ ...promoForm, title: e.target.value })} placeholder="Ex : Promo weekend" /></div>
           <div className="az-field"><label>Message</label><input value={promoForm.text} onChange={(e) => setPromoForm({ ...promoForm, text: e.target.value })} placeholder="Ex : -15% sur toute la gamme visage jusqu'à dimanche" /></div>
-          <button className="az-btn-solid" onClick={() => onSavePromo(promoForm)}>Enregistrer la promotion</button>
+          <button className="az-btn-solid" onClick={() => onSavePromo(promoForm)} type="button">Enregistrer la promotion</button>
           <p className="az-muted-note">Pour une promo sur un produit précis plutôt qu'une bannière générale, utilisez l'onglet « Gérer ».</p>
         </>
       )}
@@ -1179,10 +1202,10 @@ export default function App() {
                     <p className="az-serif" style={{ fontSize: 14, margin: "0 0 4px" }}>{i.name}</p>
                     <p className="az-sub" style={{ fontSize: 12, margin: "0 0 8px" }}>{fmt(i.price)}</p>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <button className="az-qty-btn" onClick={() => changeQty(i.id, -1)}><Minus size={11} /></button>
+                      <button className="az-qty-btn" onClick={() => changeQty(i.id, -1)} type="button"><Minus size={11} /></button>
                       <span style={{ fontSize: 12, width: 16, textAlign: "center" }}>{i.qty}</span>
-                      <button className="az-qty-btn" onClick={() => changeQty(i.id, 1)}><Plus size={11} /></button>
-                      <button style={{ marginLeft: "auto", opacity: .4 }} onClick={() => removeItem(i.id)}><X size={13} /></button>
+                      <button className="az-qty-btn" onClick={() => changeQty(i.id, 1)} type="button"><Plus size={11} /></button>
+                      <button style={{ marginLeft: "auto", opacity: .4 }} onClick={() => removeItem(i.id)} type="button"><X size={13} /></button>
                     </div>
                   </div>
                 </div>
@@ -1191,7 +1214,19 @@ export default function App() {
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20, fontSize: 14 }}>
                   <span>Total</span><span className="az-rose">{fmt(total)}</span>
                 </div>
-                <button className="az-checkout-btn">Passer la commande</button>
+                <a
+                  href={`https://wa.me/221789573795?text=${encodeURIComponent(
+                    `Bonjour Amaïssa Cos, je souhaite commander :\n\n` +
+                    cart.map((i) => `• ${i.name} x${i.qty} — ${fmt((i.price || 0) * i.qty)}`).join("\n") +
+                    `\n\nTotal : ${fmt(total)}\n\nMerci de me confirmer la disponibilité et les modalités de livraison.`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="az-checkout-btn"
+                  style={{ display: "block", textAlign: "center", textDecoration: "none" }}
+                >
+                  Passer la commande via WhatsApp
+                </a>
               </div>
             </>
           )}
@@ -1208,7 +1243,7 @@ export default function App() {
                   <p className="az-serif" style={{ fontSize: 14, margin: "0 0 4px" }}>{p.name}</p>
                   <p className="az-sub" style={{ fontSize: 12, margin: 0 }}>{fmt(p.price)}</p>
                 </div>
-                <button onClick={() => addToCart(p)} style={{ fontSize: 11, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--border)" }}>Ajouter</button>
+                <button onClick={() => addToCart(p)} style={{ fontSize: 11, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--border)" }} type="button">Ajouter</button>
               </div>
             ))
           )}
