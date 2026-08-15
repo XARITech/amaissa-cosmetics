@@ -105,7 +105,7 @@ const CSS = `
 .az-theme-toggle svg{ position:absolute; transition:all .4s ease; }
 .az-search-wrap{ overflow:hidden; transition:max-height .4s ease; max-height:0; border-top:1px solid transparent; }
 .az-search-wrap.open{ max-height:64px; border-top:1px solid var(--border); }
-.az-search-input{ width:100%; background:transparent; outline:none; border:none; font-size:14px; padding:14px 0; }
+.az-search-input{ width:100%; background:transparent; outline:none; border:none; font-size:16px; padding:14px 0; }
 .az-mobile-menu{ overflow:hidden; transition:max-height .4s ease; max-height:0; }
 .az-mobile-menu.open{ max-height:320px; background:var(--nav); backdrop-filter:blur(20px); }
 .az-mobile-menu ul{ list-style:none; margin:0; padding:16px 24px; display:flex; flex-direction:column; gap:16px; font-size:13px; text-transform:uppercase; letter-spacing:.1em; }
@@ -247,7 +247,7 @@ const CSS = `
 .az-newsletter{ text-align:center; max-width:560px; margin:0 auto; }
 .az-newsletter-row{ display:flex; flex-direction:column; gap:12px; max-width:420px; margin:0 auto; }
 @media(min-width:640px){ .az-newsletter-row{ flex-direction:row; } }
-.az-newsletter-input{ flex:1; background:transparent; border:1px solid var(--border); border-radius:999px; padding:13px 20px; font-size:14px; outline:none; transition:border-color .25s; }
+.az-newsletter-input{ flex:1; background:transparent; border:1px solid var(--border); border-radius:999px; padding:13px 20px; font-size:16px; outline:none; transition:border-color .25s; }
 .az-newsletter-input:focus{ border-color:var(--rose); }
 .az-newsletter-btn{ padding:13px 26px; border-radius:999px; background:var(--btnBg); color:var(--btnText); font-size:12px; text-transform:uppercase; letter-spacing:.1em; white-space:nowrap; transition:opacity .25s; }
 .az-newsletter-btn:hover{ opacity:.85; }
@@ -284,7 +284,7 @@ const CSS = `
 .az-admin-tab.active{ background:var(--btnBg); color:var(--btnText); border-color:transparent; opacity:1; }
 .az-field{ margin-bottom:14px; }
 .az-field label{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; opacity:.55; margin-bottom:6px; }
-.az-field input, .az-field textarea, .az-field select{ width:100%; background:transparent; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13.5px; outline:none; transition:border-color .2s; }
+.az-field input, .az-field textarea, .az-field select{ width:100%; background:transparent; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:16px; outline:none; transition:border-color .2s; }
 .az-field input:focus, .az-field textarea:focus, .az-field select:focus{ border-color:var(--rose); }
 .az-field textarea{ resize:vertical; min-height:64px; }
 .az-btn-solid{ width:100%; padding:12px; border-radius:999px; background:var(--btnBg); color:var(--btnText); font-size:12px; text-transform:uppercase; letter-spacing:.1em; transition:opacity .2s; }
@@ -298,7 +298,7 @@ const CSS = `
 .az-manage-head img{ width:52px; height:52px; border-radius:10px; object-fit:cover; object-position:center 20%; flex-shrink:0; border:1px solid var(--border); }
 .az-manage-line{ margin-bottom:10px; }
 .az-manage-line label{ display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; opacity:.5; margin-bottom:5px; }
-.az-manage-line input{ width:100%; max-width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; outline:none; }
+.az-manage-line input{ width:100%; max-width:100%; box-sizing:border-box; background:transparent; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:16px; outline:none; }
 .az-manage-line input:focus{ border-color:var(--rose); }
 .az-manage-toggle-line{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; font-size:13px; }
 .az-toggle{ position:relative; width:46px; height:26px; min-width:46px; border-radius:999px; background:#9c9c9c; border:1px solid var(--border); transition:background .25s; flex-shrink:0; cursor:pointer; }
@@ -323,6 +323,9 @@ const CSS = `
 .az-checkout-btn{ width:100%; padding:14px; border-radius:999px; background:var(--btnBg); color:var(--btnText) !important; font-size:12px; text-transform:uppercase; letter-spacing:.1em; text-align:center; display:block; }
 .az-checkout-btn-outline{ background:transparent; color:var(--text) !important; border:1px solid var(--border); margin-top:10px; }
 .az-pay-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.az-pay-grid-3{ grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.az-pay-icon{ width:44px; height:44px; border-radius:10px; background:var(--rose-light); display:flex; align-items:center; justify-content:center; color:var(--rose); }
+.az-root.dark .az-pay-icon{ background:rgba(226,71,126,.18); }
 .az-pay-btn{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px; border:1px solid var(--border); border-radius:14px; transition:all .2s; }
 .az-pay-btn:hover{ border-color:var(--rose); }
 .az-pay-btn.active{ border-color:var(--rose); background:var(--rose-light); }
@@ -813,7 +816,7 @@ function Footer({ onAdminClick }) {
               <a href="https://www.instagram.com/amaissa.mb?igsh=MWd0azRjczRrcnF6eQ==" target="_blank" rel="noreferrer" className="az-social-btn" aria-label="Instagram"><Instagram size={16} /></a>
               <a href="https://www.tiktok.com/@amaissaaa?_r=1&_t=ZS-98hoP7e8GwL" target="_blank" rel="noreferrer" className="az-social-btn" aria-label="TikTok"><TikTokIcon size={16} /></a>
               <a href="https://snapchat.com/t/9IzkeYTf" target="_blank" rel="noreferrer" className="az-social-btn" aria-label="Snapchat"><SnapchatIcon size={16} /></a>
-              <a href="https://wa.me/221789573795" target="_blank" rel="noreferrer" className="az-social-btn" aria-label="WhatsApp"><WhatsAppIcon size={16} /></a>
+              <a href="https://wa.me/221774871923" target="_blank" rel="noreferrer" className="az-social-btn" aria-label="WhatsApp"><WhatsAppIcon size={16} /></a>
             </div>
           </div>
           <div>
@@ -848,7 +851,7 @@ function Footer({ onAdminClick }) {
 
 function WhatsAppFloat() {
   return (
-    <a href="https://wa.me/221789573795" target="_blank" rel="noreferrer" className="az-whatsapp">
+    <a href="https://wa.me/221774871923" target="_blank" rel="noreferrer" className="az-whatsapp">
       <WhatsAppIcon size={26} color="#ffffff" />
     </a>
   );
@@ -856,7 +859,7 @@ function WhatsAppFloat() {
 
 /* ====================== DRAWER ====================== */
 /* ====================== PAYMENT CHOICE ====================== */
-const WHATSAPP_PHONE = "221789573795"; // reçoit les messages/commandes sur WhatsApp
+const WHATSAPP_PHONE = "221774871923"; // reçoit les messages/commandes sur WhatsApp
 const PAY_PHONE_DISPLAY = "+221 77 487 19 23"; // numéro à qui envoyer l'argent via Wave / Orange Money
 
 function orderText(cart, total, method, deliveryLabel) {
@@ -866,12 +869,13 @@ function orderText(cart, total, method, deliveryLabel) {
     (deliveryLabel ? `\n\nLivraison : ${deliveryLabel}` : "") +
     `\n\nTotal (livraison incluse) : ${fmt(total)}\n` +
     (method ? `Mode de paiement : ${method}\n` : "") +
-    `\nMerci de me confirmer la disponibilité et les modalités de livraison.`
+    `\nJ'y ajoute la capture d'écran de la transaction.` +
+    `\nMerci de confirmer ma commande.`
   );
 }
 
 function PaymentChoice({ cart, total, deliveryLabel }) {
-  const [method, setMethod] = useState(null); // "wave" | "om" | null
+  const [method, setMethod] = useState(null); // "wave" | "om" | "delivery" | null
 
   const waLink = (m) => `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(orderText(cart, total, m, deliveryLabel))}`;
 
@@ -884,12 +888,15 @@ function PaymentChoice({ cart, total, deliveryLabel }) {
             Envoyez <b className="az-rose">{fmt(total)}</b> via <b>{label}</b> au numéro :
           </p>
           <p className="az-serif" style={{ fontSize: 20, margin: "0 0 10px" }}>{PAY_PHONE_DISPLAY}</p>
-          <p className="az-sub" style={{ fontSize: 12.5, margin: 0 }}>
-            Une fois le paiement effectué, cliquez ci-dessous pour nous envoyer la confirmation sur WhatsApp — on valide votre commande immédiatement.
+          <p className="az-sub" style={{ fontSize: 12.5, margin: "0 0 10px" }}>
+            Une fois le paiement effectué, cliquez ci-dessous pour nous l'envoyer sur WhatsApp.
+          </p>
+          <p style={{ fontSize: 12.5, margin: 0, fontWeight: 600 }}>
+            ⚠️ Merci de joindre impérativement une capture d'écran de la transaction — sans elle, la commande ne peut pas être validée.
           </p>
         </div>
         <a href={waLink(label)} target="_blank" rel="noreferrer" className="az-checkout-btn" style={{ marginTop: 14 }}>
-          J'ai payé, confirmer sur WhatsApp
+          J'ai payé, envoyer la capture sur WhatsApp
         </a>
         <button className="az-btn-ghost" type="button" onClick={() => setMethod(null)} style={{ width: "100%", marginTop: 10, textAlign: "center" }}>
           ← Changer de mode de paiement
@@ -911,9 +918,6 @@ function PaymentChoice({ cart, total, deliveryLabel }) {
           <span>Orange Money</span>
         </button>
       </div>
-      <a href={waLink(null)} target="_blank" rel="noreferrer" className="az-checkout-btn az-checkout-btn-outline">
-        Commander directement via WhatsApp
-      </a>
     </div>
   );
 }
@@ -971,7 +975,7 @@ function PromoBanner({ promo, onClose }) {
 }
 
 /* ====================== ADMIN PANEL ====================== */
-const ADMIN_PASSCODE = "amaissa2026";
+const ADMIN_PASSCODE = "Mbaye0406";
 const emptyForm = { name: "", tag: "", desc: "", price: "", cat: "Corps", img: "" };
 
 function AdminProductRow({ p, override, onChange, onDelete, isCustom }) {
